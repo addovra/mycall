@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCall</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#dfeee6;display:flex;justify-content:center}
+  .phone{width:100%;max-width:420px;height:100vh;background:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .hidden{display:none!important}
+  svg{width:24px;height:24px;fill:currentColor;display:block}
+  #splash{position:absolute;inset:0;z-index:50;overflow:hidden;color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(0,230,118,.28), transparent 42%),
+      radial-gradient(circle at 88% 6%, rgba(0,200,120,.22), transparent 34%),
+      radial-gradient(circle at 8% 96%, rgba(0,200,120,.20), transparent 36%),
+      linear-gradient(180deg,#02150d 0%,#04301f 45%,#021a10 100%)}
+  #splash::before{content:'';position:absolute;width:560px;height:560px;border-radius:50%;
+    border:1px solid rgba(0,255,150,.14);top:16%;left:50%;transform:translateX(-50%);
+    box-shadow:0 0 0 46px rgba(0,255,150,.025),0 0 0 96px rgba(0,255,150,.018)}
+  #splash::after{content:'';position:absolute;left:-30%;right:-30%;bottom:-120px;height:260px;
+    border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,230,140,.30),transparent 65%);filter:blur(6px)}
+  #splash .inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;padding:0 34px}
+  #splash .logo{width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 34% 28%,#8dffb0 0%,#22e06c 34%,#00a651 68%,#046c38 100%);
+    border:2px solid rgba(160,255,195,.85);
+    box-shadow:0 0 42px rgba(0,255,140,.75),0 0 110px rgba(0,230,120,.45),inset 0 10px 26px rgba(255,255,255,.35),inset 0 -18px 34px rgba(0,60,30,.45);
+    animation:logoPulse 1.6s ease-in-out infinite}
+  #splash .logo svg{width:118px;height:118px;filter:drop-shadow(0 4px 8px rgba(0,60,30,.35))}
+  @keyframes logoPulse{0%{transform:scale(1)}50%{transform:scale(1.045)}100%{transform:scale(1)}}
+  #splash h1{margin-top:34px;font-size:64px;font-weight:800;line-height:1}
+  #splash h1 .my{color:#fff}
+  #splash h1 .call{color:#19e36b;text-shadow:0 0 22px rgba(0,255,140,.55)}
+  #splash .tagline{display:flex;align-items:center;gap:14px;margin-top:16px;color:#e8fff1;font-size:17px;letter-spacing:2.5px}
+  #splash .tagline::before,#splash .tagline::after{content:'';width:44px;height:1px;background:linear-gradient(90deg,transparent,#37e889)}
+  #splash .tagline::after{background:linear-gradient(90deg,#37e889,transparent)}
+  .bar{width:100%;max-width:330px;height:26px;border-radius:20px;margin-top:58px;padding:5px;
+    background:rgba(0,0,0,.42);border:1px solid rgba(0,255,150,.35);
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 0 18px rgba(0,255,140,.18)}
+  .bar div{height:100%;width:0;border-radius:16px;position:relative;
+    background:linear-gradient(90deg,#0fd35f,#3dff7e);
+    box-shadow:0 0 16px rgba(0,255,140,.85);transition:width .35s ease}
+  .bar div::after{content:'';position:absolute;right:4px;top:50%;transform:translateY(-50%);
+    width:9px;height:9px;border-radius:50%;background:#eafff1;box-shadow:0 0 10px #baffd2}
+  #loadText{margin-top:20px;font-size:19px;color:#fff}
+  #loadText .dots{color:#19e36b;font-weight:bold}
+  .version{position:absolute;bottom:34px;z-index:2;padding:8px 22px;border-radius:20px;
+    border:1px solid rgba(0,255,150,.45);color:#d9ffe6;font-size:15px;background:rgba(0,40,24,.45)}
+  #login{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px}
+  .logo{width:92px;height:92px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
+    background:radial-gradient(circle at 34% 28%,#8dffb0,#22e06c 40%,#00a651 75%,#046c38);
+    box-shadow:0 0 26px rgba(0,200,110,.45)}
+  .logo svg{width:58px;height:58px}
+  h1.title{text-align:center;color:#0b3d2e;font-size:36px}
+  h1.title .call{color:#00a651}
+  .sub{text-align:center;color:#777;margin:6px 0 30px}
+  input[type=text],input[type=tel],input[type=password]{width:100%;padding:15px;border:1px solid #ccc;border-radius:10px;font-size:16px;margin-bottom:14px}
+  .btn{width:100%;padding:16px;background:#00a651;color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
+  .note{text-align:center;color:#888;font-size:13px;margin-top:14px;line-height:1.6}
+  header{background:#00a651;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+  header .app{font-size:20px;font-weight:bold}
+  header .mynum{font-size:14px;letter-spacing:.5px}
+  header .bal{font-weight:bold;font-size:16px}
+  main{flex:1;overflow-y:auto}
+  .page{display:none}
+  .page.active{display:block}
+  #dialNum{text-align:center;font-size:32px;font-weight:bold;color:#0b3d2e;margin-top:34px;min-height:42px;letter-spacing:1px}
+  #dialHint{text-align:center;color:#999;font-size:13px;margin:8px 0 14px;padding:0 16px}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 46px}
+  .key{font-size:30px;text-align:center;padding:14px 0;border-radius:50%;cursor:pointer;user-select:none}
+  .key:active{background:#e6f5ec}
+  .callRow{display:flex;justify-content:center;align-items:center;gap:34px;margin:18px 0 26px}
+  .callBtn{width:74px;height:74px;border-radius:50%;background:#00a651;color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .callBtn svg{width:34px;height:34px}
+  .delBtn{background:none;border:none;cursor:pointer;width:50px;color:#555;display:flex;justify-content:center}
+  .delBtn svg{width:30px;height:30px}
+  .item{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid #eee;cursor:pointer}
+  .avatar{width:48px;height:48px;border-radius:50%;background:#00a651;color:#fff;font-weight:bold;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .item .info{flex:1}
+  .item .name{font-weight:bold;font-size:16px}
+  .item .small{color:#777;font-size:13px;margin-top:2px;line-height:1.5}
+  .iconBtn{background:none;border:none;cursor:pointer;padding:6px;color:#00a651}
+  .empty{padding:36px 24px;text-align:center;color:#999;line-height:1.7}
+  .acc{padding:22px}
+  .acc .avatar{width:76px;height:76px;font-size:34px}
+  .accName{font-size:23px;font-weight:bold;margin-top:12px}
+  .accNum{color:#00a651;font-weight:bold;font-size:18px;margin:4px 0 6px;letter-spacing:.5px}
+  .accMobile{color:#777;margin-bottom:20px}
+  .card{border:1px solid #e3e3e3;border-radius:12px;padding:16px;margin-bottom:14px;line-height:1.7}
+  h3{margin:18px 0 12px}
+  .amounts{display:flex;flex-wrap:wrap;gap:10px}
+  .amount{background:#00a651;color:#fff;border:none;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer}
+  .pkg{border:1px solid #e3e3e3;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  nav{display:flex;border-top:1px solid #e3e3e3;background:#fff}
+  nav button{flex:1;background:none;border:none;padding:9px 0 7px;font-size:12px;color:#666;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button.active{color:#00a651;font-weight:bold}
+  .setHead{background:#00a651;color:#fff;padding:16px;font-weight:bold;font-size:18px;display:flex;gap:14px;align-items:center}
+  .setHead button{background:none;border:none;color:#fff;cursor:pointer}
+  .setGroup{padding:18px 18px 6px;color:#00a651;font-weight:bold;font-size:14px}
+  .setItem{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid #f0f0f0;cursor:pointer}
+  .setItem .info{flex:1}
+  .setItem .small{color:#777;font-size:13px;margin-top:2px}
+  .switch{width:50px;height:28px;border-radius:14px;background:#ccc;position:relative;flex-shrink:0;transition:.2s}
+  .switch::after{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+  .switch.on{background:#00a651}
+  .switch.on::after{left:25px}
+  select{padding:9px;border:1px solid #ccc;border-radius:8px;font-size:15px;background:#fff;max-width:170px}
+  input[type=range]{width:130px;accent-color:#00a651}
+  #callScreen{position:absolute;inset:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;
+    background:radial-gradient(circle at 50% 38%,rgba(0,230,118,.25),transparent 45%),linear-gradient(180deg,#02150d,#04301f 55%,#021a10)}
+  #callScreen .avatar{width:110px;height:110px;font-size:48px;box-shadow:0 0 34px rgba(0,255,140,.5)}
+  #callName{font-size:29px;font-weight:bold;margin-top:20px}
+  #callNumber{color:#cfe8da;font-size:18px;margin-top:4px;letter-spacing:1px}
+  #callTime{color:#cfe8da;margin-top:10px;font-size:17px}
+  .callActions{display:flex;gap:40px;margin-top:64px;align-items:center}
+  .round{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .round.on{background:#00a651}
+  .end{width:74px;height:74px;border-radius:50%;background:#e53935;color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .end svg{width:34px;height:34px;transform:rotate(135deg)}
+  .answer{width:74px;height:74px;border-radius:50%;background:#00c853;color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;animation:logoPulse 1s infinite}
+  .answer svg{width:34px;height:34px}
+  #chatScreen{position:absolute;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column}
+  #chatHead{background:#00a651;color:#fff;padding:16px;font-weight:bold;font-size:18px;display:flex;gap:14px;align-items:center}
+  #chatHead button{background:none;border:none;color:#fff;cursor:pointer}
+  #msgs{flex:1;overflow-y:auto;padding:16px}
+  .msg{max-width:75%;padding:11px 15px;border-radius:18px;margin-bottom:10px;width:fit-content}
+  .me{background:#00a651;color:#fff;margin-left:auto}
+  #chatInput{display:flex;gap:8px;padding:10px}
+  #chatInput input{flex:1;padding:13px;border:1px solid #ccc;border-radius:24px;font-size:16px}
+  #sendBtn{width:52px;height:52px;border-radius:50%;background:#00a651;color:#fff;border:none;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  #toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:24px;font-size:14px;z-index:60;display:none;max-width:92%;text-align:center}
+  .fullScreen{position:absolute;inset:0;background:#fff;z-index:25;display:flex;flex-direction:column}
+  .fullScreen .body{flex:1;overflow-y:auto;padding-bottom:30px}
+  .dur{font-weight:bold;color:#0b3d2e;font-size:14px;text-align:right}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div id="splash">
+    <div class="inner">
+      <div class="logo">
+        <svg viewBox="0 0 100 100">
+          <path fill="#fff" d="M28 18c-3 0-6 1-8 4-4 6-3 14 1 22 6 13 17 24 30 30 8 4 16 5 22 1 3-2 4-5 4-8l-2-9c-1-3-3-5-6-5l-11 1c-2 0-4 1-5 3-7-4-13-10-17-17 2-1 3-3 3-5l1-11c0-3-2-5-5-6l-7-2z" transform="rotate(-8 50 50)"/>
+          <rect x="56" y="34" width="7" height="22" rx="3.5" fill="#fff"/>
+          <rect x="68" y="26" width="7" height="38" rx="3.5" fill="#fff"/>
+          <rect x="80" y="36" width="7" height="18" rx="3.5" fill="#fff"/>
+        </svg>
+      </div>
+      <h1><span class="my">My</span><span class="call">Call</span></h1>
+      <div class="tagline">Internet Calling App</div>
+      <div class="bar"><div id="loadBar"></div></div>
+      <p id="loadText">Loading<span class="dots" id="loadDots">...</span></p>
+    </div>
+    <div class="version">Version 2.0</div>
+  </div>
+
+  <div id="login" class="hidden">
+    <div class="logo">
+      <svg viewBox="0 0 100 100">
+        <path fill="#fff" d="M28 18c-3 0-6 1-8 4-4 6-3 14 1 22 6 13 17 24 30 30 8 4 16 5 22 1 3-2 4-5 4-8l-2-9c-1-3-3-5-6-5l-11 1c-2 0-4 1-5 3-7-4-13-10-17-17 2-1 3-3 3-5l1-11c0-3-2-5-5-6l-7-2z" transform="rotate(-8 50 50)"/>
+        <rect x="56" y="34" width="7" height="22" rx="3.5" fill="#fff"/>
+        <rect x="68" y="26" width="7" height="38" rx="3.5" fill="#fff"/>
+        <rect x="80" y="36" width="7" height="18" rx="3.5" fill="#fff"/>
+      </svg>
+    </div>
+    <h1 class="title">My<span class="call">Call</span></h1>
+    <p class="sub">Internet Calling App</p>
+    <input type="text" id="nameInput" placeholder="তোমার নাম">
+    <input type="tel" id="phoneInput" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
+    <input type="password" id="pinInput" placeholder="4 ডিজিটের PIN বসাও" maxlength="4" inputmode="numeric">
+    <button class="btn" id="loginBtn" onclick="loginStep()">অ্যাকাউন্ট তৈরি করো</button>
+    <p class="note" id="loginNote">অ্যাকাউন্ট তৈরি হলেই তোমার নিজের আলাদা<br>11 ডিজিটের 095 নম্বর অটোমেটিক তৈরি হবে</p>
+  </div>
+
+  <div id="app" class="hidden" style="display:flex;flex-direction:column;height:100%">
+    <header>
+      <div>
+        <div class="app">MyCall</div>
+        <div class="mynum" id="myNumTop"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="bal" id="balTop"></div>
+        <button class="iconBtn" style="color:#fff" onclick="openSettings()">
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="page active" id="page-dialer">
+        <div id="dialNum">নম্বর তোলো</div>
+        <div id="dialHint">শুধু 095 দিয়ে শুরু 11 ডিজিটের MyCall নম্বরে কল যাবে</div>
+        <div class="keys" id="keys"></div>
+        <div class="callRow">
+          <div style="width:50px"></div>
+          <button class="callBtn" onclick="startCall(dialNumber)">
+            <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          </button>
+          <button class="delBtn" onclick="pressKey('DEL')">
+            <svg viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="page" id="page-contacts">
+        <div id="contactList"></div>
+        <div style="padding:18px">
+          <button class="btn" onclick="addContact()">নতুন কন্টাক্ট যোগ করো</button>
+          <p class="note">শুধু 095 দিয়ে শুরু 11 ডিজিটের MyCall নম্বর যোগ করা যাবে</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-messages"><div id="chatList"></div></section>
+
+      <section class="page" id="page-history">
+        <div style="padding:16px 18px 4px;font-weight:bold;font-size:17px">কল হিস্ট্রি</div>
+        <div id="historyList"></div>
+        <div style="padding:18px">
+          <button class="btn" style="background:#e53935" onclick="clearHistory()">হিস্ট্রি মুছে ফেলো</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-account">
+        <div class="acc">
+          <div class="avatar" id="accAvatar">U</div>
+          <div class="accName" id="accName"></div>
+          <div class="accNum" id="accNum"></div>
+          <div class="accMobile" id="accMobile"></div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+            <b>ব্যালেন্স</b><b id="accBal" style="color:#00a651;font-size:19px"></b>
+          </div>
+          <h3>রিচার্জ (বিকাশ / নগদ)</h3>
+          <div class="amounts" id="amounts"></div>
+          <h3>কল প্যাকেজ</h3>
+          <div id="packages"></div>
+          <p style="color:#888;margin-top:16px">কল রেট: মিনিট ০.৩০ টাকা</p>
+          <div class="card" style="margin-top:18px">
+            <b>আমার MyCall নম্বর</b><br>
+            <span id="accNum2" style="color:#00a651;font-weight:bold;font-size:19px"></span><br>
+            <span style="color:#777;font-size:14px">এই নম্বরটা বন্ধুদের দাও। তারা তাদের MyCall অ্যাপে কন্টাক্টে যোগ করে তোমাকে কল করতে পারবে।</span>
+          </div>
+          <button class="btn" onclick="copyMyNumber()">আমার নম্বর কপি করো</button>
+          <button class="btn" style="background:#e53935;margin-top:12px" onclick="logout()">লগআউট</button>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <button class="active" onclick="showPage('dialer',this)">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM8 19H5v-3h3v3zm0-5H5v-3h3v3zm0-5H5V6h3v3zm5 10h-3v-3h3v3zm0-5h-3v-3h3v3zm0-5h-3V6h3v3zm6 10h-3v-3h3v3zm0-5h-3v-3h3v3zm0-5h-3V6h3v3z"/></svg>
+        Dialer
+      </button>
+      <button onclick="showPage('contacts',this)">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        Contacts
+      </button>
+      <button onclick="showPage('messages',this)">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        Messages
+      </button>
+      <button onclick="showPage('history',this)">
+        <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 7 7 0 0 1-7-7H4a9 9 0 1 0 9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        History
+      </button>
+      <button onclick="showPage('account',this)">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        Account
+      </button>
+    </nav>
+  </div>
+
+  <div id="settingsScreen" class="fullScreen hidden">
+    <div class="setHead">
+      <button onclick="closeSettings()">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span>সেটিংস</span>
+    </div>
+    <div class="body" id="settingsBody"></div>
+  </div>
+
+  <div id="aboutScreen" class="fullScreen hidden" style="z-index:26">
+    <div class="setHead">
+      <button onclick="closeAbout()">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span>অ্যাপ সম্পর্কে</span>
+    </div>
+    <div class="body" style="padding:26px 22px">
+      <div class="logo">
+        <svg viewBox="0 0 100 100">
+          <path fill="#fff" d="M28 18c-3 0-6 1-8 4-4 6-3 14 1 22 6 13 17 24 30 30 8 4 16 5 22 1 3-2 4-5 4-8l-2-9c-1-3-3-5-6-5l-11 1c-2 0-4 1-5 3-7-4-13-10-17-17 2-1 3-3 3-5l1-11c0-3-2-5-5-6l-7-2z" transform="rotate(-8 50 50)"/>
+          <rect x="56" y="34" width="7" height="22" rx="3.5" fill="#fff"/>
+          <rect x="68" y="26" width="7" height="38" rx="3.5" fill="#fff"/>
+          <rect x="80" y="36" width="7" height="18" rx="3.5" fill="#fff"/>
+        </svg>
+      </div>
+      <h1 class="title">My<span class="call">Call</span></h1>
+      <p class="sub">Internet Calling App<br>Version 2.0</p>
+
+      <h3>এই অ্যাপটা কি</h3>
+      <p style="color:#444;line-height:1.8">MyCall একটি ইন্টারনেট কলিং অ্যাপ। এই অ্যাপে অ্যাকাউন্ট খুললেই প্রত্যেক ইউজার নিজের আলাদা 11 ডিজিটের নম্বর পায়, যার শুরুতে থাকে 095। এই নম্বর দিয়ে অ্যাপের অন্য ইউজারকে কল করা যায়, মেসেজ পাঠানো যায়। সিমের নম্বর ছাড়াই নিজের আলাদা পরিচয়ে কথা বলার জন্যই এই অ্যাপ।</p>
+
+      <h3>এই অ্যাপ দিয়ে কি কি হয়</h3>
+      <p style="color:#444;line-height:1.9">
+        - নিজের আলাদা 095 নম্বর তৈরি হয়<br>
+        - ডায়াল প্যাড দিয়ে নম্বর তুলে কল করা যায়<br>
+        - কন্টাক্টে বন্ধুদের MyCall নম্বর সেভ রাখা যায়<br>
+        - মেসেজ পাঠানো যায়<br>
+        - কল হিস্ট্রিতে দেখা যায় কার সাথে, কোন নম্বরে, কয়টার সময়, কত মিনিট কথা হয়েছে<br>
+        - ব্যালেন্স রিচার্জ আর কল প্যাকেজ কেনা যায়<br>
+        - ইনকামিং কলে রিংটোন বাজে, নোটিফিকেশন আসে
+      </p>
+
+      <h3>অ্যাপের সিস্টেমসমূহ</h3>
+      <p style="color:#444;line-height:1.9">
+        - লোডিং সিস্টেম: অ্যাপ খুললেই লোগোসহ লোডিং স্ক্রিন<br>
+        - অ্যাকাউন্ট সিস্টেম: নাম, মোবাইল নম্বর আর PIN দিয়ে অ্যাকাউন্ট<br>
+        - নম্বর সিস্টেম: প্রত্যেকের একটাই নির্দিষ্ট 095 নম্বর, বদলায় না<br>
+        - ডায়াল সিস্টেম: কিপ্যাড টোন, ভাইব্রেশন, কলের আগে নিশ্চিত করা<br>
+        - কল সিস্টেম: রিংটোন, স্পিকার, কল ওয়েটিং, নম্বর দেখানো বা লুকানো<br>
+        - রিংটোন সিস্টেম: সব বিখ্যাত ফোন কোম্পানির রিংটোনের সুর<br>
+        - নোটিফিকেশন সিস্টেম: সাউন্ড, ভাইব্রেশন, মেসেজ প্রিভিউ<br>
+        - ভাষা সিস্টেম: বাংলা, English, हिन्दी, اردو, العربية<br>
+        - ব্যালেন্স সিস্টেম: রিচার্জ, প্যাকেজ, মিনিটে ০.৫০ টাকা কল রেট<br>
+        - প্রাইভেসি সিস্টেম: অনলাইন স্ট্যাটাস, রিড রিসিপ্ট
+      </p>
+
+      <h3>ভার্সন তথ্য</h3>
+      <p style="color:#444;line-height:1.9">
+        অ্যাপের নাম: MyCall<br>
+        ভার্সন: 2.0<br>
+        ধরন: Internet Calling App
+      </p>
+
+      <h3>কে তৈরি করেছে</h3>
+      <p style="color:#444;line-height:1.8">MyCall অ্যাপটি তৈরি ও পরিচালনা করে <b>Addovra</b>। সহজ, নিরাপদ আর সবার জন্য ব্যবহারযোগ্য ইন্টারনেট কলিং সেবা দেওয়াই Addovra-র লক্ষ্য।</p>
+
+      <p style="text-align:center;color:#999;margin-top:34px">Powered by <b style="color:#00a651">Addovra</b></p>
+    </div>
+  </div>
+
+  <div id="callScreen" class="hidden">
+    <div class="avatar" id="callAvatar">U</div>
+    <div id="callName"></div>
+    <div id="callNumber"></div>
+    <div id="callTime">Calling...</div>
+    <div class="callActions" id="outgoingActions">
+      <button class="round" onclick="toggleBtn(this)">
+        <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+      </button>
+      <button class="end" onclick="endCall()">
+        <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      </button>
+      <button class="round" onclick="toggleBtn(this)">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+      </button>
+    </div>
+    <div class="callActions hidden" id="incomingActions">
+      <button class="end" onclick="rejectCall()">
+        <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      </button>
+      <button class="answer" onclick="answerCall()">
+        <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="chatScreen" class="hidden">
+    <div id="chatHead">
+      <button onclick="closeChat()">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span id="chatTitle"></span>
+    </div>
+    <div id="msgs"></div>
+    <div id="chatInput">
+      <input id="msgInput" placeholder="মেসেজ লেখো...">
+      <button id="sendBtn" onclick="sendMsg()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const ICON_CALL = '<svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
+const ICON_CHAT = '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>';
+const ICON_OUT = '<svg viewBox="0 0 24 24"><path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z"/></svg>';
+const ICON_IN = '<svg viewBox="0 0 24 24"><path d="M20 5.41L18.59 4 7 15.59V9H5v10h10v-2H8.41z"/></svg>';
+const ICON_MISS = '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>';
+const ICON_DEL = '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
+
+let S = JSON.parse(localStorage.getItem('mycall_final') || 'null') || {
+  name:'', mobile:'', pin:'', number:'', balance:50, contacts:[], history:[], chats:{},
+  settings:{
+    language:'bn', autoLogin:true,
+    keypadTone:true, keypadVibrate:true, dialConfirm:false,
+    ringtone:'Nokia Tune', ringVolume:80, speakerDefault:false,
+    callWaiting:true, showMyNumber:true,
+    notifOn:true, notifSound:true, notifVibrate:true, msgPreview:true,
+    onlineStatus:true, readReceipt:true
+  }
+};
+// ---------- FIREBASE ----------
+const firebaseConfig = {
+  apiKey: "AIzaSyCckB6ZBNgqzT0R2dnlYMdTnki9-tNPyco",
+  authDomain: "mycall-3de27.firebaseapp.com",
+  projectId: "mycall-3de27",
+  storageBucket: "mycall-3de27.firebasestorage.app",
+  messagingSenderId: "524283670272",
+  appId: "1:524283670272:web:118c5a271e280281148de5"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+let fbUid = null;
+const fbReady = firebase.auth().signInAnonymously()
+  .then(cred=>{
+    fbUid = cred.user.uid;
+    console.log('Firebase connected:', fbUid);
+    return fbUid;
+  })
+  .catch(err=>{
+    console.log('Firebase error:', err.message);
+    return null;
+  });
+async function saveMyProfile(){
+  if(!S.number) return;
+  await fbReady;
+  if(!fbUid) return;
+  try{
+    await db.collection('users').doc(S.number).set({
+      name: S.name,
+      number: S.number,
+      mobile: S.mobile,
+      uid: fbUid,
+      online: true,
+      lastSeen: Date.now()
+    }, {merge:true});
+    toast('Firebase-এ তোমার নম্বর জমা হয়েছে');
+  }catch(err){
+    toast('Firebase-এ জমা হয়নি: ' + err.message);
+  }
+}
+function save(){ localStorage.setItem('mycall_final', JSON.stringify(S)); }
+if(S.balance === undefined){ S.balance = 50; }
+if(S.number && S.number.length === 13){ S.number = '095' + S.number.slice(-8); }
+S.contacts = (S.contacts || []).filter(c => /^095[0-9]{8}$/.test(c[1]));
+save();
+let incoming = false;
+
+function generateMyNumber(){
+  let tail = '';
+  for(let i=0;i<8;i++) tail += Math.floor(Math.random()*10);
+  return '095' + tail;
+}
+function isValidMyCallNumber(num){ return /^095[0-9]{8}$/.test(num); }
+function findContact(num){ return S.contacts.find(c => c[1] === num) || null; }
+
+let dialNumber = '', currentChatNumber = '';
+let callSeconds = 0, callTimer = null, ringTimer = null, currentCall = null, callStartAt = null;
+
+// ---------- LANGUAGE (শুধু বাংলা ও English) ----------
+if(!['bn','en'].includes(S.settings.language)) S.settings.language = 'bn';
+
+const LANG = {
+en:{
+'নম্বর তোলো':'Enter number','আমার নম্বর:':'My number:',
+'শুধু 095 দিয়ে শুরু 11 ডিজিটের MyCall নম্বরে কল যাবে':'Calls only to 11 digit MyCall numbers starting with 095',
+'নতুন কন্টাক্ট যোগ করো':'Add new contact',
+'শুধু 095 দিয়ে শুরু 11 ডিজিটের MyCall নম্বর যোগ করা যাবে':'Only 11 digit MyCall numbers starting with 095 can be added',
+'কল হিস্ট্রি':'Call History','হিস্ট্রি মুছে ফেলো':'Clear history','ব্যালেন্স':'Balance',
+'রিচার্জ (বিকাশ / নগদ)':'Recharge (bKash / Nagad)','কল প্যাকেজ':'Call Packages',
+'কল রেট: মিনিটে ০.৫০ টাকা':'Call rate: Tk 0.50 per minute','আমার MyCall নম্বর':'My MyCall Number',
+'এই নম্বরটা বন্ধুদের দাও। তারা তাদের MyCall অ্যাপে কন্টাক্টে যোগ করে তোমাকে কল করতে পারবে।':'Give this number to your friends. They can add it in their MyCall app and call you.',
+'আমার নম্বর কপি করো':'Copy my number','ইনকামিং কল টেস্ট করো':'Test incoming call','লগআউট':'Logout',
+'সেটিংস':'Settings','মেসেজ লেখো...':'Type a message...','তোমার নাম':'Your name',
+'মোবাইল নম্বর (01XXXXXXXXX)':'Mobile number (01XXXXXXXXX)','4 ডিজিটের PIN বসাও':'Set a 4 digit PIN',
+'তোমার 4 ডিজিটের PIN দাও':'Enter your 4 digit PIN','অ্যাকাউন্ট তৈরি করো':'Create account','লগইন':'Login',
+'অ্যাকাউন্ট তৈরি হলেই তোমার নিজের আলাদা':'Your own separate','11 ডিজিটের 095 নম্বর অটোমেটিক তৈরি হবে':'11 digit 095 number will be created automatically',
+'তোমার MyCall নম্বর':'Your MyCall number','MyCall নম্বর:':'MyCall number:','মোবাইল:':'Mobile:',
+'এখনো কোনো কন্টাক্ট নেই।':'No contacts yet.','বন্ধুর MyCall নম্বর নিয়ে নিচের বাটনে যোগ করো।':'Add your friend MyCall number below.',
+'মেসেজ পাঠাতে আগে কন্টাক্ট যোগ করো।':'Add a contact first to send messages.','এখনো কোনো কল হয়নি':'No calls yet',
+'মেসেজ পাঠাও':'Send a message','মিসড কল':'Missed call','ইনকামিং কল...':'Incoming call...','এখনো কোনো মেসেজ নেই':'No messages yet',
+'মিনিট':'min','সেকেন্ড':'sec','১০০ মিনিট':'100 minutes','৩০০ মিনিট':'300 minutes','১০০০ মিনিট':'1000 minutes','মেয়াদ ৩০ দিন':'30 days validity',
+'আমার অ্যাকাউন্ট':'My Account','জেনারেল সেটিংস':'General Settings','ভাষা':'Language','অ্যাপের ভাষা':'App language',
+'অটো লগইন':'Auto login','অ্যাপ খুললেই সরাসরি ঢুকবে':'Open app directly',
+'ডায়াল সিস্টেম সেটিংস':'Dial System Settings','কিপ্যাড টোন':'Keypad tone','বাটন চাপলে শব্দ হবে':'Sound on key press',
+'কিপ্যাড ভাইব্রেশন':'Keypad vibration','বাটন চাপলে কাঁপবে':'Vibrate on key press',
+'কলের আগে নিশ্চিত করা':'Confirm before call','কল করার আগে জিজ্ঞেস করবে':'Ask before calling',
+'কল সিস্টেম সেটিংস':'Call System Settings','রিংটোন':'Ringtone','ইনকামিং কলের শব্দ':'Incoming call sound',
+'নাম বেছে ▶ বাটনে চাপ দিয়ে শুনো':'Pick a name and tap ▶ to listen','শুনো':'Play',
+'রিংটোনের আওয়াজ':'Ringtone volume','ভলিউম কম-বেশি করো':'Adjust volume',
+'স্পিকার ডিফল্ট':'Speaker by default','কল ধরলেই স্পিকার চালু':'Speaker on when answering',
+'কল ওয়েটিং':'Call waiting','কথা বলার সময় আরেক কল আসবে':'Second call while talking',
+'আমার নম্বর দেখানো':'Show my number','কল পেলে নম্বর দেখাবে':'Show number on calls',
+'নোটিফিকেশন সেটিংস':'Notification Settings','নোটিফিকেশন':'Notifications','সব নোটিফিকেশন চালু/বন্ধ':'Turn all notifications on/off',
+'নোটিফিকেশন সাউন্ড':'Notification sound','মেসেজ এলে শব্দ হবে':'Sound on new message',
+'নোটিফিকেশন ভাইব্রেশন':'Notification vibration','মেসেজ এলে কাঁপবে':'Vibrate on new message',
+'মেসেজ প্রিভিউ':'Message preview','নোটিফিকেশনে মেসেজ দেখাবে':'Show message in notification',
+'ব্রাউজার নোটিফিকেশন অনুমতি':'Browser notification permission','চাপ দিয়ে অনুমতি দাও':'Tap to allow',
+'প্রাইভেসি সেটিংস':'Privacy Settings','অনলাইন স্ট্যাটাস':'Online status','অন্যরা দেখবে তুমি অনলাইন':'Others can see you online',
+'রিড রিসিপ্ট':'Read receipt','মেসেজ পড়লে টিক দেখাবে':'Show tick when read',
+'অ্যাপ সম্পর্কে':'About','তোমার নম্বর':'Your number',
+'এই অ্যাপটা কি':'What is this app','এই অ্যাপ দিয়ে কি কি হয়':'What you can do with this app',
+'অ্যাপের সিস্টেমসমূহ':'App systems','ভার্সন তথ্য':'Version info','কে তৈরি করেছে':'Who made it',
+'অ্যাপের নাম:':'App name:','ভার্সন:':'Version:','ধরন:':'Type:',
+'ভাষা সিস্টেম: বাংলা ও English':'Language system: Bangla and English',
+'আগে নম্বর তোলো':'Enter a number first','নিজের নম্বরে কল করা যাবে না':'You cannot call your own number',
+'এই নম্বর কন্টাক্টে নেই। আগে কন্টাক্টে যোগ করো':'This number is not in contacts. Add it first',
+'ব্যালেন্স কম, Account থেকে রিচার্জ করো':'Low balance, recharge from Account',
+'ভুল নম্বর। 095 দিয়ে শুরু 11 ডিজিটের নম্বর হতে হবে':'Wrong number. Must be 11 digits starting with 095',
+'এটা তোমার নিজের নম্বর':'This is your own number','কন্টাক্ট যোগ হয়েছে':'Contact added',
+'এই নম্বর আগেই কন্টাক্টে আছে':'This number is already in contacts',
+'রিচার্জ সফল':'recharge successful','প্যাকেজ চালু হয়েছে':'package activated',
+'ব্যালেন্স কম, আগে রিচার্জ করো':'Low balance, recharge first',
+'আগে কন্টাক্টে একজনকে যোগ করো, তার নম্বর থেকে কল আসবে':'Add a contact first, the call will come from their number',
+'কল কেটে দেওয়া হয়েছে':'Call rejected','নম্বর কপি হয়েছে:':'Number copied:',
+'হিস্ট্রি খালি':'History is empty','হিস্ট্রি মুছে ফেলা হয়েছে':'History cleared',
+'স্বাগতম':'Welcome','তোমার নাম দাও':'Enter your name',
+'সঠিক 11 ডিজিটের মোবাইল নম্বর দাও':'Enter a correct 11 digit mobile number',
+'4 ডিজিটের PIN দাও':'Enter a 4 digit PIN','PIN ভুল হয়েছে':'Wrong PIN',
+'নোটিফিকেশন চালু হয়েছে':'Notifications enabled','নোটিফিকেশন অনুমতি পাওয়া যায়নি':'Notification permission denied',
+'নোটিফিকেশন আগে থেকেই চালু আছে':'Notifications already enabled','নতুন মেসেজ':'New message',
+'নেট থেকে ফাইল আসেনি, সুর বাজছে':'File could not load from internet, playing tune',
+'লিংক কাজ করছে না, সুর বাজছে':'Link is not working, playing tune'}
+};
+function tr(text){
+  const dict = LANG[S.settings.language];
+  if(!dict || !text) return text;
+  let out = text;
+  Object.keys(dict).sort((a,b)=>b.length-a.length).forEach(k=>{
+    if(out.includes(k)) out = out.split(k).join(dict[k]);
+  });
+  return out;
+}
+function translatePage(){
+  if(!LANG[S.settings.language]) return;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n=>{
+    if(n.parentElement && ['SCRIPT','STYLE'].includes(n.parentElement.tagName)) return;
+    n.textContent = tr(n.textContent);
+  });
+  document.querySelectorAll('[placeholder]').forEach(el=>{
+    el.placeholder = tr(el.placeholder);
+  });
+}
+
+// ---------- SOUND ----------
+let audioCtx = null, ringInterval = null, ringAudio = null;
+function ctx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function unlockAudio(){
+  const c = ctx();
+  if(c.state === 'suspended') c.resume();
+}
+function tone(freq, dur, vol, delay){
+  const c = ctx();
+  const t = c.currentTime + (delay || 0);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.connect(c.destination);
+  const o1 = c.createOscillator();
+  o1.type = 'triangle'; o1.frequency.value = freq;
+  o1.connect(g); o1.start(t); o1.stop(t + dur);
+  const o2 = c.createOscillator();
+  const g2 = c.createGain(); g2.gain.value = 0.35;
+  o2.type = 'sine'; o2.frequency.value = freq * 2;
+  o2.connect(g2); g2.connect(g);
+  o2.start(t); o2.stop(t + dur);
+}
+const DTMF = {'1':[697,1209],'2':[697,1336],'3':[697,1477],
+  '4':[770,1209],'5':[770,1336],'6':[770,1477],
+  '7':[852,1209],'8':[852,1336],'9':[852,1477],
+  '*':[941,1209],'0':[941,1336],'#':[941,1477]};
+function keyTone(k){
+  if(!S.settings.keypadTone || !DTMF[k]) return;
+  tone(DTMF[k][0], .18, .12); tone(DTMF[k][1], .18, .12);
+}
+function startRingback(){
+  stopRing();
+  const ring = ()=>{ tone(440,.9,.08); tone(480,.9,.08); };
+  ring(); ringInterval = setInterval(ring, 3000);
+}
+
+const RINGTONE_FILES = {
+  'Nokia Tune':'nokia.mp3',
+  'iPhone Marimba':'iphone-marimba.mp3',
+  'iPhone Opening':'iphone-opening.mp3',
+  'Samsung Over the Horizon':'samsung.mp3',
+  'Oppo Tune':'oppo.mp3',
+  'Vivo Tune':'vivo.mp3',
+  'Google Pixel':'pixel.mp3',
+  'Infinix Tune':'infinix.mp3'
+};
+function startRingtone(name){
+  stopRing();
+  const ringName = name || S.settings.ringtone;
+  const url = RINGTONE_FILES[ringName];
+  if(!url){
+    toast('এই রিংটোনের ফাইল নেই');
+    return;
+  }
+  ringAudio = new Audio(url);
+  ringAudio.loop = true;
+  ringAudio.volume = Math.max(0.2, S.settings.ringVolume / 100);
+  ringAudio.play().catch(()=>{
+    toast(ringName + ' ফাইলটা পাওয়া যাচ্ছে না');
+  });
+  ringAudio.onerror = ()=>{
+    toast(ringName + ' ফাইলটা পাওয়া যাচ্ছে না, নাম ঠিক আছে কিনা দেখো');
+  };
+}
+function previewRingtone(){
+  unlockAudio();
+  const sel = document.getElementById('ringSelect');
+  const name = sel ? sel.value : S.settings.ringtone;
+  setVal('ringtone', name);
+  startRingtone(name);
+  toast(name);
+  setTimeout(stopRing, 15000);
+}
+function stopRing(){
+  if(ringInterval){ clearInterval(ringInterval); ringInterval = null; }
+  if(ringAudio){ ringAudio.pause(); ringAudio.currentTime = 0; ringAudio = null; }
+}
+function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
+function busyTone(){ tone(425,.35,.12); tone(425,.35,.12,.5); tone(425,.35,.12,1); }
+
+// ---------- NOTIFICATION ----------
+function notify(title, body){
+  if(!S.settings.notifOn) return;
+  if('Notification' in window && Notification.permission === 'granted'){
+    new Notification(tr(title), {body: S.settings.msgPreview ? tr(body) : tr('নতুন মেসেজ')});
+  }
+  if(S.settings.notifVibrate) vibrate(200);
+  if(S.settings.notifSound){ tone(1046,.15,.12); tone(1318,.2,.12,.16); }
+}
+function askNotifPermission(){
+  if('Notification' in window && Notification.permission === 'default'){
+    Notification.requestPermission().then(p=>{
+      toast(p === 'granted' ? 'নোটিফিকেশন চালু হয়েছে' : 'নোটিফিকেশন অনুমতি পাওয়া যায়নি');
+    });
+  } else toast('নোটিফিকেশন আগে থেকেই চালু আছে');
+}
+
+// ---------- SPLASH ----------
+// লোডিং চলবে ফোনের আসল নেটওয়ার্ক অনুযায়ী
+window.addEventListener('load', ()=>{
+  let progress = 0, dotCount = 0;
+  const bar = document.getElementById('loadBar');
+  const dots = document.getElementById('loadDots');
+
+  function netSpeed(){
+    if(!navigator.onLine) return 0;              // নেট নেই, লোডিং আটকে থাকবে
+    const c = navigator.connection;
+    if(!c) return 6;                              // নেটের খবর না পেলে মাঝারি গতি
+    if(c.effectiveType === '4g') return 14;       // ফুল নেট, তাড়াতাড়ি
+    if(c.effectiveType === '3g') return 6;        // হালকা নেট, ধীরে
+    if(c.effectiveType === '2g') return 2.5;      // খুব হালকা, অনেক ধীরে
+    return 1;                                     // slow-2g, প্রায় আটকে আটকে
+  }
+
+  const dotIv = setInterval(()=>{
+    if(!navigator.onLine){
+      dots.textContent = 'নেট নেই, অপেক্ষা করো...';
+      return;
+    }
+    dotCount = (dotCount + 1) % 4;
+    dots.textContent = '.'.repeat(dotCount);
+  }, 350);
+
+  const iv = setInterval(()=>{
+    const speed = netSpeed();
+    if(speed === 0){
+      // নেট নেই, 90-এর বেশি এগোবে না
+      if(progress > 90) progress = 90;
+      bar.style.width = progress + '%';
+      return;
+    }
+    progress += Math.random() * speed + speed * 0.4;
+    if(progress >= 100){
+      progress = 100;
+      clearInterval(iv); clearInterval(dotIv);
+      dots.textContent = '...';
+      setTimeout(()=>{
+        document.getElementById('splash').classList.add('hidden');
+        if(S.number && S.settings.autoLogin) enterApp();
+        else showLogin();
+        translatePage();
+      }, 350);
+    }
+    bar.style.width = progress + '%';
+  }, 260);
+
+  // নেট গেলে বা এলে সঙ্গে সঙ্গে বুঝবে
+  window.addEventListener('offline', ()=>{
+    dots.textContent = 'নেট নেই, অপেক্ষা করো...';
+  });
+  window.addEventListener('online', ()=>{
+    dots.textContent = 'নেট এসেছে...';
+  });
+});
+
+// ---------- LOGIN ----------
+function showLogin(){
+  document.getElementById('login').classList.remove('hidden');
+  if(S.number){
+    document.getElementById('nameInput').value = S.name;
+    document.getElementById('phoneInput').value = S.mobile;
+    document.getElementById('pinInput').placeholder = 'তোমার 4 ডিজিটের PIN দাও';
+    document.getElementById('loginBtn').textContent = 'লগইন';
+    document.getElementById('loginNote').innerHTML =
+      'তোমার MyCall নম্বর<br><b style="color:#00a651;font-size:16px">' + S.number + '</b>';
+  }
+  translatePage();
+}
+function loginStep(){
+  unlockAudio();
+  const name = document.getElementById('nameInput').value.trim();
+  const mobile = document.getElementById('phoneInput').value.trim();
+  const pin = document.getElementById('pinInput').value.trim();
+  if(name.length < 2){ toast('তোমার নাম দাও'); return; }
+  if(!/^01[0-9]{9}$/.test(mobile)){ toast('সঠিক 11 ডিজিটের মোবাইল নম্বর দাও'); return; }
+  if(!/^[0-9]{4}$/.test(pin)){ toast('4 ডিজিটের PIN দাও'); return; }
+  if(S.number){
+    if(pin !== S.pin){ toast('PIN ভুল হয়েছে'); return; }
+  } else {
+    S.pin = pin;
+    S.number = generateMyNumber();
+  }
+  S.name = name; S.mobile = mobile;
+  save(); enterApp();
+  toast('স্বাগতম ' + S.name + '! তোমার নম্বর ' + S.number);
+}
+function enterApp(){
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('myNumTop').textContent =
+    S.number.slice(0,3) + '*****' + S.number.slice(-3);
+  document.getElementById('accName').textContent = S.name;
+  document.getElementById('accNum').textContent = 'MyCall নম্বর: ' + S.number;
+  document.getElementById('accNum2').textContent = S.number;
+  document.getElementById('accMobile').textContent = 'মোবাইল: ' + S.mobile;
+  document.getElementById('accAvatar').textContent = S.name[0].toUpperCase();
+  renderAll();
+  saveMyProfile();
+}
+function logout(){
+  document.getElementById('app').classList.add('hidden');
+  showLogin();
+}
+function copyMyNumber(){
+  if(navigator.clipboard) navigator.clipboard.writeText(S.number);
+  toast('নম্বর কপি হয়েছে: ' + S.number);
+}
+
+// ---------- UI ----------
+function toast(text){
+  const t = document.getElementById('toast');
+  t.textContent = tr(text); t.style.display = 'block';
+  setTimeout(()=> t.style.display='none', 2800);
+}
+const keyBox = document.getElementById('keys');
+['1','2','3','4','5','6','7','8','9','*','0','#'].forEach(k=>{
+  const d = document.createElement('div');
+  d.className = 'key'; d.textContent = k;
+  d.onclick = ()=> pressKey(k);
+  keyBox.appendChild(d);
+});
+function pressKey(k){
+  if(k === 'DEL') dialNumber = dialNumber.slice(0,-1);
+  else if(dialNumber.length < 11){ dialNumber += k; keyTone(k); }
+  if(S.settings.keypadVibrate) vibrate(15);
+  document.getElementById('dialNum').textContent = dialNumber || tr('নম্বর তোলো');
+  const hint = document.getElementById('dialHint');
+  if(dialNumber.length === 11){
+    const c = findContact(dialNumber);
+    if(dialNumber === S.number){
+      hint.textContent = tr('এটা তোমার নিজের নম্বর');
+      hint.style.color = '#e53935'; hint.style.fontWeight = 'bold';
+    } else if(c){
+      hint.textContent = c[0];
+      hint.style.color = '#00a651'; hint.style.fontWeight = 'bold';
+    } else {
+      hint.textContent = tr('এই নম্বর কন্টাক্টে নেই। আগে কন্টাক্টে যোগ করো');
+      hint.style.color = '#e53935'; hint.style.fontWeight = 'bold';
+    }
+  } else {
+    hint.textContent = tr('শুধু 095 দিয়ে শুরু 11 ডিজিটের MyCall নম্বরে কল যাবে') + ' (' + dialNumber.length + '/11)';
+    hint.style.color = '#999'; hint.style.fontWeight = 'normal';
+  }
+}
+function showPage(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  translatePage();
+}
+function fmtDuration(sec){
+  const m = Math.floor(sec/60), s = sec%60;
+  if(m === 0) return s + ' ' + tr('সেকেন্ড');
+  return m + ' ' + tr('মিনিট') + ' ' + s + ' ' + tr('সেকেন্ড');
+}
+function fmtDateTime(ts){
+  const d = new Date(ts);
+  const loc = S.settings.language === 'en' ? 'en-GB' : 'bn-BD';
+  const date = d.toLocaleDateString(loc, {day:'numeric', month:'long', year:'numeric'});
+  const time = d.toLocaleTimeString(loc, {hour:'numeric', minute:'2-digit', hour12:true});
+  return date + ', ' + time;
+}
+function renderAll(){
+  document.getElementById('balTop').textContent = 'Tk ' + S.balance.toFixed(2);
+  document.getElementById('accBal').textContent = 'Tk ' + S.balance.toFixed(2);
+  document.getElementById('amounts').innerHTML =
+    [20,50,100,200,500].map(a=>`<button class="amount" onclick="recharge(${a})">Tk ${a}</button>`).join('');
+  const pkgs = [['১০০ মিনিট',45],['৩০০ মিনিট',120],['১০০০ মিনিট',350]];
+  document.getElementById('packages').innerHTML = pkgs.map(p=>`
+    <div class="pkg">
+      <div><b>${p[0]}</b><div style="color:#777;font-size:14px">মেয়াদ ৩০ দিন</div></div>
+      <button class="amount" onclick="buyPackage('${p[0]}',${p[1]})">Tk ${p[1]}</button>
+    </div>`).join('');
+  document.getElementById('contactList').innerHTML = S.contacts.length === 0
+    ? '<div class="empty">এখনো কোনো কন্টাক্ট নেই।<br>বন্ধুর MyCall নম্বর নিয়ে নিচের বাটনে যোগ করো।</div>'
+    : S.contacts.map((c,i)=>`
+    <div class="item">
+      <div class="avatar">${c[0][0]}</div>
+      <div class="info"><div class="name">${c[0]}</div><div class="small">${c[1]}</div></div>
+      <button class="iconBtn" onclick="openChat('${c[1]}')">${ICON_CHAT}</button>
+      <button class="iconBtn" onclick="startCall('${c[1]}')">${ICON_CALL}</button>
+      <button class="iconBtn" style="color:#e53935" onclick="deleteContact(${i})">${ICON_DEL}</button>
+    </div>`).join('');
+  document.getElementById('chatList').innerHTML = S.contacts.length === 0
+    ? '<div class="empty">মেসেজ পাঠাতে আগে কন্টাক্ট যোগ করো।</div>'
+    : S.contacts.map(c=>{
+        const msgs = S.chats[c[1]] || [];
+        const last = msgs.length ? msgs[msgs.length-1].text : 'মেসেজ পাঠাও';
+        return `
+    <div class="item" onclick="openChat('${c[1]}')">
+      <div class="avatar">${c[0][0]}</div>
+      <div class="info"><div class="name">${c[0]}</div><div class="small">${last}</div></div>
+    </div>`;
+      }).join('');
+  document.getElementById('historyList').innerHTML = S.history.length === 0
+    ? '<div class="empty">এখনো কোনো কল হয়নি</div>'
+    : S.history.map(h=>`
+    <div class="item">
+      <div style="color:${h.type==='missed' ? '#e53935' : '#00a651'}">
+        ${h.type==='in' ? ICON_IN : h.type==='missed' ? ICON_MISS : ICON_OUT}
+      </div>
+      <div class="info">
+        <div class="name">${h.name}</div>
+        <div class="small">${h.number}<br>${fmtDateTime(h.at)}</div>
+      </div>
+      <div>
+        <div class="dur">${h.type==='missed' ? 'মিসড কল' : fmtDuration(h.seconds)}</div>
+        <div class="small" style="text-align:right">${h.cost ? 'Tk ' + h.cost.toFixed(2) : ''}</div>
+      </div>
+      <button class="iconBtn" onclick="startCall('${h.number}')">${ICON_CALL}</button>
+    </div>`).join('');
+  setTimeout(translatePage, 50);
+}
+function addContact(){
+  const name = prompt(tr('কন্টাক্টের নাম:')); if(!name) return;
+  const num = prompt('MyCall নম্বর (095 দিয়ে শুরু, 11 ডিজিট):'); if(!num) return;
+  const clean = num.trim();
+  if(!isValidMyCallNumber(clean)){
+    toast('ভুল নম্বর। 095 দিয়ে শুরু 11 ডিজিটের নম্বর হতে হবে'); return;
+  }
+  if(clean === S.number){ toast('এটা তোমার নিজের নম্বর'); return; }
+  if(findContact(clean)){ toast('এই নম্বর আগেই কন্টাক্টে আছে'); return; }
+  S.contacts.push([name.trim(), clean]); save(); renderAll();
+  toast('কন্টাক্ট যোগ হয়েছে');
+}
+function deleteContact(i){
+  if(!confirm(S.contacts[i][0] + ' কে মুছে ফেলবে?')) return;
+  S.contacts.splice(i,1); save(); renderAll();
+}
+function clearHistory(){
+  if(S.history.length === 0){ toast('হিস্ট্রি খালি'); return; }
+  if(!confirm(tr('সব কল হিস্ট্রি মুছে যাবে। নিশ্চিত?'))) return;
+  S.history = []; save(); renderAll();
+  toast('হিস্ট্রি মুছে ফেলা হয়েছে');
+}
+function recharge(amount){
+  S.balance += amount; save(); renderAll();
+  toast('Tk ' + amount + ' রিচার্জ সফল');
+  notify('MyCall রিচার্জ', 'Tk ' + amount + ' যোগ হয়েছে। ব্যালেন্স Tk ' + S.balance.toFixed(2));
+}
+function buyPackage(title, cost){
+  if(S.balance < cost){ toast('ব্যালেন্স কম, আগে রিচার্জ করো'); return; }
+  S.balance -= cost; save(); renderAll();
+  toast(title + ' প্যাকেজ চালু হয়েছে');
+  notify('MyCall প্যাকেজ', title + ' প্যাকেজ চালু হয়েছে');
+}
+
+// ---------- CALL ----------
+function startCall(number){
+  unlockAudio();
+  if(!number){ toast('আগে নম্বর তোলো'); return; }
+  if(!isValidMyCallNumber(number)){
+    busyTone();
+    toast('ভুল নম্বর। 095 দিয়ে শুরু 11 ডিজিটের নম্বর হতে হবে');
+    return;
+  }
+  if(number === S.number){ toast('নিজের নম্বরে কল করা যাবে না'); return; }
+  const contact = findContact(number);
+  if(!contact){
+    busyTone();
+    toast('এই নম্বর কন্টাক্টে নেই। আগে কন্টাক্টে যোগ করো');
+    return;
+  }
+  if(S.balance < 1){ toast('ব্যালেন্স কম, Account থেকে রিচার্জ করো'); return; }
+  if(S.settings.dialConfirm && !confirm(contact[0] + ' (' + number + ') কে কল করবে?')) return;
+  incoming = false;
+  currentCall = {number, name: contact[0]};
+  callSeconds = 0; callStartAt = Date.now();
+  document.getElementById('callName').textContent = contact[0];
+  document.getElementById('callNumber').textContent = number;
+  document.getElementById('callAvatar').textContent = contact[0][0].toUpperCase();
+  document.getElementById('callTime').textContent = 'Calling...';
+  document.getElementById('callScreen').classList.remove('hidden');
+  document.getElementById('outgoingActions').classList.remove('hidden');
+  document.getElementById('incomingActions').classList.add('hidden');
+  startRingback();
+  ringTimer = setTimeout(()=>{
+    stopRing(); tone(880,.15,.1);
+    callStartAt = Date.now();
+    beginTimer();
+  }, 3000);
+}
+function beginTimer(){
+  callTimer = setInterval(()=>{
+    callSeconds++;
+    const m = String(Math.floor(callSeconds/60)).padStart(2,'0');
+    const s = String(callSeconds%60).padStart(2,'0');
+    document.getElementById('callTime').textContent = m + ':' + s;
+  },1000);
+}
+function endCall(){
+  stopRing(); clearInterval(callTimer); clearTimeout(ringTimer);
+  document.getElementById('callScreen').classList.add('hidden');
+  document.getElementById('outgoingActions').classList.remove('hidden');
+  document.getElementById('incomingActions').classList.add('hidden');
+  if(currentCall && callSeconds > 0){
+    const cost = incoming ? 0 : callSeconds/60*0.30;
+    S.balance = Math.max(0, S.balance - cost);
+    S.history.unshift({
+      name: currentCall.name, number: currentCall.number,
+      at: callStartAt, seconds: callSeconds, cost: cost,
+      type: incoming ? 'in' : 'out'
+    });
+    save();
+  }
+  currentCall = null; incoming = false; dialNumber = '';
+  document.getElementById('dialNum').textContent = tr('নম্বর তোলো');
+  document.getElementById('dialHint').textContent =
+    tr('শুধু 095 দিয়ে শুরু 11 ডিজিটের MyCall নম্বরে কল যাবে');
+  document.getElementById('dialHint').style.color = '#999';
+  renderAll();
+}
+function testIncoming(){
+  unlockAudio();
+  if(S.contacts.length === 0){
+    toast('আগে কন্টাক্টে একজনকে যোগ করো, তার নম্বর থেকে কল আসবে');
+    return;
+  }
+  const c = S.contacts[0];
+  incoming = true;
+  currentCall = {number: c[1], name: c[0]};
+  callSeconds = 0; callStartAt = Date.now();
+  document.getElementById('callName').textContent = c[0];
+  document.getElementById('callNumber').textContent = c[1];
+  document.getElementById('callAvatar').textContent = c[0][0].toUpperCase();
+  document.getElementById('callTime').textContent = tr('ইনকামিং কল...');
+  document.getElementById('callScreen').classList.remove('hidden');
+  document.getElementById('outgoingActions').classList.add('hidden');
+  document.getElementById('incomingActions').classList.remove('hidden');
+  startRingtone();
+  if(S.settings.notifVibrate) vibrate([300,200,300,200,300]);
+  notify('ইনকামিং কল', c[0] + ' (' + c[1] + ') কল করছে');
+}
+function answerCall(){
+  stopRing();
+  callStartAt = Date.now();
+  document.getElementById('outgoingActions').classList.remove('hidden');
+  document.getElementById('incomingActions').classList.add('hidden');
+  beginTimer();
+}
+function rejectCall(){
+  stopRing();
+  document.getElementById('callScreen').classList.add('hidden');
+  document.getElementById('outgoingActions').classList.remove('hidden');
+  document.getElementById('incomingActions').classList.add('hidden');
+  S.history.unshift({name:currentCall.name, number:currentCall.number,
+    at:callStartAt, seconds:0, cost:0, type:'missed'});
+  currentCall = null; incoming = false;
+  save(); renderAll();
+  toast('কল কেটে দেওয়া হয়েছে');
+}
+function toggleBtn(btn){ btn.classList.toggle('on'); }
+
+// ---------- CHAT ----------
+function openChat(number){
+  const contact = findContact(number);
+  if(!contact) return;
+  currentChatNumber = number;
+  document.getElementById('chatTitle').textContent = contact[0];
+  renderMsgs();
+  document.getElementById('chatScreen').classList.remove('hidden');
+  translatePage();
+}
+function renderMsgs(){
+  const msgs = S.chats[currentChatNumber] || [];
+  const box = document.getElementById('msgs');
+  box.innerHTML = msgs.length === 0
+    ? '<div class="empty">এখনো কোনো মেসেজ নেই</div>'
+    : msgs.map(m=>'<div class="msg me">' + m.text + '</div>').join('');
+  box.scrollTop = box.scrollHeight;
+}
+function closeChat(){ document.getElementById('chatScreen').classList.add('hidden'); }
+function sendMsg(){
+  const input = document.getElementById('msgInput');
+  if(!input.value.trim()) return;
+  if(!S.chats[currentChatNumber]) S.chats[currentChatNumber] = [];
+  S.chats[currentChatNumber].push({text: input.value.trim(), at: Date.now()});
+  input.value = '';
+  save(); renderMsgs(); renderAll();
+}
+document.getElementById('msgInput').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') sendMsg();
+});
+
+// ---------- SETTINGS ----------
+function switchRow(key, title, desc){
+  return `<div class="setItem" onclick="toggleSetting('${key}')">
+    <div class="info"><div class="name">${title}</div><div class="small">${desc}</div></div>
+    <div class="switch ${S.settings[key] ? 'on' : ''}" id="sw-${key}"></div>
+  </div>`;
+}
+function toggleSetting(key){
+  S.settings[key] = !S.settings[key]; save();
+  document.getElementById('sw-'+key).classList.toggle('on', S.settings[key]);
+  if(key === 'notifOn' && S.settings[key]) askNotifPermission();
+}
+function setVal(key, val){ S.settings[key] = val; save(); }
+function openSettings(){
+  const st = S.settings;
+  document.getElementById('settingsBody').innerHTML = `
+    <div class="setGroup">আমার অ্যাকাউন্ট</div>
+    <div class="setItem">
+      <div class="info"><div class="name">${S.name}</div>
+      <div class="small">MyCall নম্বর: ${S.number}<br>মোবাইল: ${S.mobile}<br>ব্যালেন্স: Tk ${S.balance.toFixed(2)}</div></div>
+    </div>
+    <div class="setGroup">জেনারেল সেটিংস</div>
+    <div class="setItem">
+      <div class="info"><div class="name">ভাষা</div><div class="small">অ্যাপের ভাষা</div></div>
+      <select onchange="setVal('language',this.value);location.reload()">
+        <option value="bn" ${st.language==='bn'?'selected':''}>বাংলা</option>
+        <option value="en" ${st.language==='en'?'selected':''}>English</option>
+      </select>
+    </div>
+    ${switchRow('autoLogin','অটো লগইন','অ্যাপ খুললেই সরাসরি ঢুকবে')}
+    <div class="setGroup">ডায়াল সিস্টেম সেটিংস</div>
+    ${switchRow('keypadTone','কিপ্যাড টোন','বাটন চাপলে শব্দ হবে')}
+    ${switchRow('keypadVibrate','কিপ্যাড ভাইব্রেশন','বাটন চাপলে কাঁপবে')}
+    ${switchRow('dialConfirm','কলের আগে নিশ্চিত করা','কল করার আগে জিজ্ঞেস করবে')}
+    <div class="setGroup">কল সিস্টেম সেটিংস</div>
+    <div class="setItem">
+      <div class="info"><div class="name">রিংটোন</div><div class="small">ফোনের নাম বেছে ▶ বাটনে চাপ দিয়ে শুনো</div></div>
+      <select id="ringSelect" onchange="setVal('ringtone',this.value);previewRingtone()">
+        ${Object.keys(RINGTONE_FILES).map(r=>
+          `<option value="${r}" ${st.ringtone===r?'selected':''}>${r}</option>`
+        ).join('')}
+      </select>
+      <button class="amount" style="margin-left:8px;padding:10px 14px" onclick="previewRingtone()">▶ শুনো</button>
+    </div>
+    <div class="setItem">
+      <div class="info"><div class="name">রিংটোনের আওয়াজ</div><div class="small">ভলিউম কম-বেশি করো</div></div>
+      <input type="range" min="0" max="100" value="${st.ringVolume}"
+        onchange="setVal('ringVolume',parseInt(this.value))">
+    </div>
+    ${switchRow('speakerDefault','স্পিকার ডিফল্ট','কল ধরলেই স্পিকার চালু')}
+    ${switchRow('callWaiting','কল ওয়েটিং','কথা বলার সময় আরেক কল আসবে')}
+    ${switchRow('showMyNumber','আমার নম্বর দেখানো','কল পেলে নম্বর দেখাবে')}
+    <div class="setGroup">নোটিফিকেশন সেটিংস</div>
+    ${switchRow('notifOn','নোটিফিকেশন','সব নোটিফিকেশন চালু/বন্ধ')}
+    ${switchRow('notifSound','নোটিফিকেশন সাউন্ড','মেসেজ এলে শব্দ হবে')}
+    ${switchRow('notifVibrate','নোটিফিকেশন ভাইব্রেশন','মেসেজ এলে কাঁপবে')}
+    ${switchRow('msgPreview','মেসেজ প্রিভিউ','নোটিফিকেশনে মেসেজ দেখাবে')}
+    <div class="setItem" onclick="askNotifPermission()">
+      <div class="info"><div class="name">ব্রাউজার নোটিফিকেশন অনুমতি</div>
+      <div class="small">চাপ দিয়ে অনুমতি দাও</div></div>
+    </div>
+    <div class="setGroup">প্রাইভেসি সেটিংস</div>
+    ${switchRow('onlineStatus','অনলাইন স্ট্যাটাস','অন্যরা দেখবে তুমি অনলাইন')}
+    ${switchRow('readReceipt','রিড রিসিপ্ট','মেসেজ পড়লে টিক দেখাবে')}
+    <div class="setItem" onclick="openAbout()" style="margin-top:14px">
+      <div class="info"><div class="name">অ্যাপ সম্পর্কে</div>
+      <div class="small">About MyCall</div></div>
+      <div style="color:#999;font-size:20px">›</div>
+    </div>`;
+  document.getElementById('settingsScreen').classList.remove('hidden');
+  setTimeout(translatePage, 50);
+}
+function closeSettings(){
+  stopRing();
+  document.getElementById('settingsScreen').classList.add('hidden');
+}
+function openAbout(){
+  document.getElementById('aboutScreen').classList.remove('hidden');
+  translatePage();
+}
+function closeAbout(){
+  document.getElementById('aboutScreen').classList.add('hidden');
+}
+</script>
+</body>
+</html>
