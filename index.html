@@ -157,7 +157,7 @@
     <div class="version">Version 2.0</div>
   </div>
 
-  <div id="login" class="hidden">
+<div id="login" class="hidden">
     <div class="logo">
       <svg viewBox="0 0 100 100">
         <path fill="#fff" d="M28 18c-3 0-6 1-8 4-4 6-3 14 1 22 6 13 17 24 30 30 8 4 16 5 22 1 3-2 4-5 4-8l-2-9c-1-3-3-5-6-5l-11 1c-2 0-4 1-5 3-7-4-13-10-17-17 2-1 3-3 3-5l1-11c0-3-2-5-5-6l-7-2z" transform="rotate(-8 50 50)"/>
@@ -172,6 +172,8 @@
     <input type="tel" id="phoneInput" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
     <input type="password" id="pinInput" placeholder="4 ডিজিটের PIN বসাও" maxlength="4" inputmode="numeric">
     <button class="btn" id="loginBtn" onclick="loginStep()">অ্যাকাউন্ট তৈরি করো</button>
+    <p style="text-align:center;color:#888;margin:14px 0 0;font-size:14px">অথবা</p>
+    <button onclick="googleLogin()" style="width:100%;padding:14px;margin-top:10px;border:1px solid #ddd;border-radius:12px;background:#fff;color:#222;font-size:16px;font-weight:600;cursor:pointer">G &nbsp; Google দিয়ে লগইন করুন</button>
     <p class="note" id="loginNote">অ্যাকাউন্ট তৈরি হলেই তোমার নিজের আলাদা<br>11 ডিজিটের 095 নম্বর অটোমেটিক তৈরি হবে</p>
   </div>
 
@@ -721,11 +723,17 @@ function showLogin(){
   document.getElementById('login').classList.remove('hidden');
   if(S.number){
     document.getElementById('nameInput').value = S.name;
-    document.getElementById('phoneInput').value = S.mobile;
-    document.getElementById('pinInput').placeholder = 'তোমার 4 ডিজিটের PIN দাও';
-    document.getElementById('loginBtn').textContent = 'লগইন';
+    document.getElementById('phoneInput').value = S.mobile || '';
+    if(S.pin){
+      document.getElementById('pinInput').placeholder = 'তোমার 4 ডিজিটের PIN দাও';
+      document.getElementById('loginBtn').textContent = 'লগইন';
+    } else {
+      document.getElementById('pinInput').placeholder = 'PIN নেই, নিচে Google দিয়ে ঢুকো';
+      document.getElementById('loginBtn').textContent = 'লগইন';
+    }
     document.getElementById('loginNote').innerHTML =
-      'তোমার MyCall নম্বর<br><b style="color:#00a651;font-size:16px">' + S.number + '</b>';
+      'তোমার MyCall নম্বর<br><b style="color:#00a651;font-size:16px">' + S.number + '</b>' +
+      (S.email ? '<br>' + S.email : '');
   }
   translatePage();
 }
@@ -747,6 +755,45 @@ function loginStep(){
   save(); enterApp();
   toast('স্বাগতম ' + S.name + '! তোমার নম্বর ' + S.number);
 }
+async function googleLogin(){
+  unlockAudio();
+  try{
+    const provider = new firebase.auth.GoogleAuthProvider();
+    let cred;
+    const current = firebase.auth().currentUser;
+    if(current && current.isAnonymous){
+      try{
+        cred = await current.linkWithPopup(provider);
+      }catch(e){
+        if(e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use'){
+          cred = await firebase.auth().signInWithPopup(provider);
+        } else {
+          throw e;
+        }
+      }
+    } else {
+      cred = await firebase.auth().signInWithPopup(provider);
+    }
+    const user = cred.user;
+    fbUid = user.uid;
+    if(!S.number){
+      S.number = generateMyNumber();
+    }
+    S.name = user.displayName || S.name || 'MyCall User';
+    S.email = user.email || '';
+    if(!S.mobile) S.mobile = '';
+    save();
+    enterApp();
+    toast('স্বাগতম ' + S.name + '! তোমার নম্বর ' + S.number);
+  }catch(err){
+    if(err.code === 'auth/popup-closed-by-user'){
+      toast('Google লগইন বন্ধ করা হয়েছে');
+    } else {
+      toast('Google লগইন হয়নি: ' + err.message);
+    }
+    console.log('Google login error:', err);
+  }
+}
 function enterApp(){
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
@@ -755,7 +802,7 @@ function enterApp(){
   document.getElementById('accName').textContent = S.name;
   document.getElementById('accNum').textContent = 'MyCall নম্বর: ' + S.number;
   document.getElementById('accNum2').textContent = S.number;
-  document.getElementById('accMobile').textContent = 'মোবাইল: ' + S.mobile;
+  document.getElementById('accMobile').textContent = S.mobile ? 'মোবাইল: ' + S.mobile : 'ইমেইল: ' + (S.email || '');
   document.getElementById('accAvatar').textContent = S.name[0].toUpperCase();
   renderAll();
   saveMyProfile();
